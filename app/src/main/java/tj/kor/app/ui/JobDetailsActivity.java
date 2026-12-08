@@ -5,16 +5,24 @@ import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
 import android.widget.*;
+
+import tj.kor.app.data.FavoriteRepository;
+import tj.kor.app.models.Favorite;
 
 public class JobDetailsActivity extends Activity {
 
-    int bg = Color.rgb(5, 11, 22);
-    int blue = Color.rgb(25, 135, 255);
-    int white = Color.WHITE;
+    private final int bg = Color.rgb(5, 11, 22);
+    private final int blue = Color.rgb(25, 135, 255);
+    private final int white = Color.WHITE;
 
-    TextView makeText(String value, int size, int color) {
+    private String jobTitle;
+    private String company;
+    private String city;
+    private String salary;
+    private String favoriteId;
+
+    private TextView makeText(String value, int size, int color) {
         TextView t = new TextView(this);
         t.setText(value);
         t.setTextSize(size);
@@ -22,37 +30,63 @@ public class JobDetailsActivity extends Activity {
         return t;
     }
 
-    GradientDrawable shape(int color) {
+    private GradientDrawable shape(int color) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
         d.setCornerRadius(18);
         return d;
     }
 
-    void section(LinearLayout root, String title, String value) {
-        TextView h = makeText(title, 18, blue);
-        h.setTypeface(null, Typeface.BOLD);
-        h.setPadding(0, 20, 0, 8);
-        root.addView(h);
+    private void section(LinearLayout root, String title, String value) {
+        TextView heading = makeText(title, 18, blue);
+        heading.setTypeface(null, Typeface.BOLD);
+        heading.setPadding(0, 20, 0, 8);
+        root.addView(heading);
 
-        TextView body = makeText(value, 15,
-                Color.rgb(205, 218, 235));
+        TextView body = makeText(value, 15, Color.rgb(205, 218, 235));
         root.addView(body);
+    }
+
+    private void toggleFavorite(Button button) {
+        if (FavoriteRepository.isFavorite(favoriteId)) {
+            FavoriteRepository.removeFavorite(favoriteId);
+            button.setText("❤️ Ба дӯстдоштаҳо");
+            Toast.makeText(this, "Аз дӯстдоштаҳо хориҷ шуд",
+                    Toast.LENGTH_SHORT).show();
+        } else {
+            Favorite favorite = new Favorite(
+                    favoriteId,
+                    "",
+                    favoriteId,
+                    jobTitle,
+                    company,
+                    city,
+                    salary,
+                    String.valueOf(System.currentTimeMillis())
+            );
+
+            FavoriteRepository.addFavorite(favorite);
+            button.setText("💙 Дар дӯстдоштаҳо");
+            Toast.makeText(this, "Ба дӯстдоштаҳо илова шуд",
+                    Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        String jobTitle = getIntent().getStringExtra("job_title");
-        String company = getIntent().getStringExtra("company");
-        String city = getIntent().getStringExtra("city");
-        String salary = getIntent().getStringExtra("salary");
+        jobTitle = getIntent().getStringExtra("job_title");
+        company = getIntent().getStringExtra("company");
+        city = getIntent().getStringExtra("city");
+        salary = getIntent().getStringExtra("salary");
 
         if (jobTitle == null) jobTitle = "Барномасоз";
         if (company == null) company = "IT Company";
         if (city == null) city = "Душанбе";
         if (salary == null) salary = "5000 сомонӣ";
+
+        favoriteId = jobTitle + "_" + company + "_" + city;
 
         ScrollView scroll = new ScrollView(this);
 
@@ -70,17 +104,13 @@ public class JobDetailsActivity extends Activity {
         title.setPadding(0, 25, 0, 10);
         root.addView(title);
 
-        TextView companyText = makeText(
-                "🏢 " + company, 17, Color.LTGRAY);
-        root.addView(companyText);
+        root.addView(makeText("🏢 " + company, 17, Color.LTGRAY));
 
-        TextView location = makeText(
-                "📍 " + city, 16, Color.LTGRAY);
+        TextView location = makeText("📍 " + city, 16, Color.LTGRAY);
         location.setPadding(0, 10, 0, 10);
         root.addView(location);
 
-        TextView money = makeText(
-                "💰 " + salary, 22, blue);
+        TextView money = makeText("💰 " + salary, 22, blue);
         money.setTypeface(null, Typeface.BOLD);
         money.setPadding(0, 10, 0, 15);
         root.addView(money);
@@ -101,21 +131,39 @@ public class JobDetailsActivity extends Activity {
                 + "• Маош: " + salary + "\n"
                 + "• Шартҳои иловагӣ ҳангоми мусоҳиба муайян мешаванд.");
 
+        Button favoriteButton = new Button(this);
+        favoriteButton.setText(
+                FavoriteRepository.isFavorite(favoriteId)
+                        ? "💙 Дар дӯстдоштаҳо"
+                        : "❤️ Ба дӯстдоштаҳо"
+        );
+        favoriteButton.setTextColor(white);
+        favoriteButton.setAllCaps(false);
+        favoriteButton.setBackground(shape(Color.rgb(35, 55, 85)));
+
+        LinearLayout.LayoutParams buttonParams =
+                new LinearLayout.LayoutParams(-1, -2);
+        buttonParams.setMargins(0, 25, 0, 10);
+        root.addView(favoriteButton, buttonParams);
+
+        favoriteButton.setOnClickListener(v ->
+                toggleFavorite(favoriteButton));
+
         Button apply = new Button(this);
         apply.setText("ФИРИСТОДАНИ АРИЗА");
         apply.setTextColor(white);
         apply.setAllCaps(false);
         apply.setBackground(shape(blue));
 
-        LinearLayout.LayoutParams p =
+        LinearLayout.LayoutParams applyParams =
                 new LinearLayout.LayoutParams(-1, -2);
-        p.setMargins(0, 30, 0, 15);
-        root.addView(apply, p);
+        applyParams.setMargins(0, 10, 0, 15);
+        root.addView(apply, applyParams);
 
         apply.setOnClickListener(v ->
                 Toast.makeText(this,
-                "Фиристодани ариза баъд аз пайваст кардани система фаъол мешавад",
-                Toast.LENGTH_LONG).show());
+                        "Фиристодани ариза баъд аз пайваст кардани система фаъол мешавад",
+                        Toast.LENGTH_LONG).show());
 
         scroll.addView(root);
         setContentView(scroll);
