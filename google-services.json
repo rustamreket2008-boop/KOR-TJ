@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "962483075216",
+    "project_id": "kor-tj-66631",
+    "storage_bucket": "kor-tj-66631.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:962483075216:android:d6ca15d3e8ce005dc14015",
+        "android_client_info": {
+          "package_name": "tj.kor.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNEjAzI7yeNgej-hwiXYTKh5XZz2OZUEQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
