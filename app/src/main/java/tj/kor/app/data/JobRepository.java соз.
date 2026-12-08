@@ -22,27 +22,33 @@ public class JobRepository {
         return new ArrayList<>(jobs);
     }
 
-    public static Job getJobById(String id) {
-        if (id == null) {
-            return null;
+    public static List<Job> searchJobs(String keyword) {
+        List<Job> results = new ArrayList<>();
+
+        if (keyword == null) {
+            return results;
         }
 
+        String query = keyword.toLowerCase().trim();
+
         for (Job job : jobs) {
-            if (id.equals(job.getId())) {
-                return job;
+            if (job.getTitle() != null &&
+                    job.getTitle().toLowerCase().contains(query)) {
+                results.add(job);
+            } else if (job.getCompany() != null &&
+                    job.getCompany().toLowerCase().contains(query)) {
+                results.add(job);
             }
         }
 
-        return null;
+        return results;
     }
 
-    public static void removeJob(String id) {
-        if (id == null) {
-            return;
-        }
+    public static void removeJob(String title) {
+        if (title == null) return;
 
         for (int i = jobs.size() - 1; i >= 0; i--) {
-            if (id.equals(jobs.get(i).getId())) {
+            if (title.equals(jobs.get(i).getTitle())) {
                 jobs.remove(i);
             }
         }
