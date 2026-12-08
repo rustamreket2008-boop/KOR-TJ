@@ -25,23 +25,28 @@ public class JobRepository {
     public static List<Job> searchJobs(String keyword) {
         List<Job> results = new ArrayList<>();
 
-        if (keyword == null) {
-            return results;
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return getAllJobs();
         }
 
-        String query = keyword.toLowerCase().trim();
+        String query = keyword.trim().toLowerCase();
 
         for (Job job : jobs) {
-            if (job.getTitle() != null &&
-                    job.getTitle().toLowerCase().contains(query)) {
-                results.add(job);
-            } else if (job.getCompany() != null &&
-                    job.getCompany().toLowerCase().contains(query)) {
+            if (contains(job.getTitle(), query)
+                    || contains(job.getCompany(), query)
+                    || contains(job.getCity(), query)
+                    || contains(job.getType(), query)
+                    || contains(job.getDescription(), query)) {
                 results.add(job);
             }
         }
 
         return results;
+    }
+
+    private static boolean contains(String value, String query) {
+        return value != null &&
+                value.toLowerCase().contains(query);
     }
 
     public static void removeJob(String title) {
