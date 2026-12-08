@@ -8,7 +8,10 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.widget.*;
 
-import tj.kor.app.data.JobRepository;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import tj.kor.app.data.FirebaseJobRepository;
 import tj.kor.app.models.Job;
 
 public class AddJobActivity extends Activity {
@@ -18,6 +21,7 @@ public class AddJobActivity extends Activity {
     private final int white = Color.WHITE;
 
     private LinearLayout root;
+    private Button publish;
 
     private GradientDrawable shape(int color) {
         GradientDrawable d = new GradientDrawable();
@@ -56,6 +60,10 @@ public class AddJobActivity extends Activity {
         return field.getText().toString().trim();
     }
 
+    private void showMessage(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -84,26 +92,26 @@ public class AddJobActivity extends Activity {
         EditText type = field(
                 "Намуди кор: пурра / нимрӯза / фосилавӣ", 1);
 
-        TextView descriptionTitle = makeText(
-                "Тавсифи вазифа", 16, white);
+        TextView descriptionTitle =
+                makeText("Тавсифи вазифа", 16, white);
         descriptionTitle.setPadding(0, 12, 0, 8);
         root.addView(descriptionTitle);
 
-        EditText description = field(
-                "Вазифа ва масъулиятҳоро нависед...", 4);
+        EditText description =
+                field("Вазифа ва масъулиятҳоро нависед...", 4);
 
-        TextView requirementsTitle = makeText(
-                "Талабот ба корманд", 16, white);
+        TextView requirementsTitle =
+                makeText("Талабот ба корманд", 16, white);
         requirementsTitle.setPadding(0, 12, 0, 8);
         root.addView(requirementsTitle);
 
-        EditText requirements = field(
-                "Маълумот, таҷриба ва малака...", 3);
+        EditText requirements =
+                field("Маълумот, таҷриба ва малака...", 3);
 
-        EditText phone = field(
-                "Рақами тамоси корфармо", 1);
+        EditText phone =
+                field("Рақами тамоси корфармо", 1);
 
-        Button publish = new Button(this);
+        publish = new Button(this);
         publish.setText("ИНТИШОР КАРДАНИ ВАКАНСИЯ");
         publish.setTextColor(white);
         publish.setAllCaps(false);
@@ -122,34 +130,89 @@ public class AddJobActivity extends Activity {
                     || value(salary).isEmpty()
                     || value(description).isEmpty()
                     || value(phone).isEmpty()) {
-
-                Toast.makeText(this,
-                        "Майдонҳои заруриро пур кунед",
-                        Toast.LENGTH_SHORT).show();
+                showMessage("Майдонҳои заруриро пур кунед");
                 return;
             }
 
-            String fullDescription =
-                    value(description)
-                    + "\n\nТалабот:\n" + value(requirements)
-                    + "\n\nТелефон: " + value(phone);
+            if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+                showMessage("Аввал ба аккаунт ворид шавед");
+                return;
+            }
 
-            Job job = new Job(
-                    value(jobTitle),
-                    value(company),
-                    value(city),
-                    value(salary) + " сомонӣ",
-                    value(type),
-                    fullDescription
-            );
+            publish.setEnabled(false);
+            publish.setText("САНҶИШИ АККАУНТ...");
 
-            JobRepository.addJob(job);
+            String uid = FirebaseAuth.getInstance()
+                    .getCurrentUser().getUid();
 
-            Toast.makeText(this,
-                    "Вакансия илова шуд!",
-                    Toast.LENGTH_LONG).show();
+            FirebaseFirestore.getInstance()
+                    .collection("users")
+                    .document(uid)
+                    .get()
+                    .addOnSuccessListener(userDocument -> {
 
-            finish();
+                        if (!userDocument.exists()
+                                || !"Корфармо".equals(
+                                userDocument.getString("role"))) {
+                            publish.setEnabled(true);
+                            publish.setText(
+                                    "ИНТИШОР КАРДАНИ ВАКАНСИЯ");
+                            showMessage(
+                                    "Танҳо аккаунти корфармо вакансия илова карда метавонад"
+                            );
+                            return;
+                        }
+
+                        String fullDescription =
+                                value(description)
+                                + "\n\nТалабот:\n"
+                                + value(requirements)
+                                + "\n\nТелефон: "
+                                + value(phone);
+
+                        Job job = new Job(
+                                value(jobTitle),
+                                value(company),
+                                value(city),
+                                value(salary) + " сомонӣ",
+                                value(type),
+                                fullDescription
+                        );
+
+                        publish.setText("ИНТИШОР КАРДА ШУДА ИСТОДААСТ...");
+
+                        FirebaseJobRepository.addJob(
+                                job,
+                                new FirebaseJobRepository.ActionCallback() {
+                                    @Override
+                                    public void onSuccess() {
+                                        showMessage(
+                                                "Вакансия ба Firebase илова шуд!"
+                                        );
+                                        finish();
+                                    }
+
+                                    @Override
+                                    public void onError(Exception error) {
+                                        publish.setEnabled(true);
+                                        publish.setText(
+                                                "ИНТИШОР КАРДАНИ ВАКАНСИЯ");
+                                        showMessage(
+                                                "Хатогӣ: " + error.getMessage()
+                                        );
+                                    }
+                                }
+                        );
+                    })
+                    .addOnFailureListener(error -> {
+                        publish.setEnabled(true);
+                        publish.setText(
+                                "ИНТИШОР КАРДАНИ ВАКАНСИЯ");
+                        showMessage(
+                                "Хатогӣ ҳангоми санҷиши аккаунт: "
+                                        + error.getMessage()
+                        );
+                    });
         });
 
         scroll.addView(root);
