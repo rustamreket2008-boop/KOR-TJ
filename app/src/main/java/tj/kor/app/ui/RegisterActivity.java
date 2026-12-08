@@ -2,7 +2,6 @@ package tj.kor.app.ui;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -11,43 +10,55 @@ import android.widget.*;
 
 public class RegisterActivity extends Activity {
 
-    int bg = Color.rgb(5, 11, 22);
-    int blue = Color.rgb(25, 135, 255);
-    int white = Color.WHITE;
+    private final int BG = Color.rgb(5, 11, 22);
+    private final int BLUE = Color.rgb(25, 135, 255);
+    private final int WHITE = Color.WHITE;
 
-    LinearLayout root;
+    private LinearLayout root;
 
-    TextView makeText(String value, int size, int color) {
-        TextView t = new TextView(this);
-        t.setText(value);
-        t.setTextSize(size);
-        t.setTextColor(color);
-        return t;
+    private TextView makeText(String value, int size, int color) {
+        TextView text = new TextView(this);
+        text.setText(value);
+        text.setTextSize(size);
+        text.setTextColor(color);
+        return text;
     }
 
-    GradientDrawable shape(int color) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(18);
-        return d;
+    private GradientDrawable makeBackground(int color) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(18);
+        return shape;
     }
 
-    EditText input(String hint, int type) {
-        EditText e = new EditText(this);
-        e.setHint(hint);
-        e.setTextColor(white);
-        e.setHintTextColor(Color.GRAY);
-        e.setInputType(type);
-        e.setSingleLine(true);
-        e.setPadding(18, 12, 18, 12);
-        e.setBackground(shape(Color.rgb(17, 31, 51)));
+    private EditText makeInput(String hint, int inputType) {
+        EditText edit = new EditText(this);
+        edit.setHint(hint);
+        edit.setTextColor(WHITE);
+        edit.setHintTextColor(Color.GRAY);
+        edit.setInputType(inputType);
+        edit.setSingleLine(true);
+        edit.setPadding(18, 12, 18, 12);
+        edit.setBackground(
+                makeBackground(Color.rgb(17, 31, 51))
+        );
 
-        LinearLayout.LayoutParams p =
-                new LinearLayout.LayoutParams(-1, -2);
-        p.setMargins(0, 8, 0, 8);
-        root.addView(e, p);
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        -1, -2
+                );
+        params.setMargins(0, 8, 0, 8);
 
-        return e;
+        root.addView(edit, params);
+        return edit;
+    }
+
+    private void showMessage(String message) {
+        Toast.makeText(
+                this,
+                message,
+                Toast.LENGTH_LONG
+        ).show();
     }
 
     @Override
@@ -59,35 +70,48 @@ public class RegisterActivity extends Activity {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(25, 35, 25, 35);
-        root.setBackgroundColor(bg);
+        root.setBackgroundColor(BG);
 
-        TextView logo = makeText("KOR.TJ", 34, blue);
+        TextView logo = makeText("KOR.TJ", 36, BLUE);
         logo.setGravity(Gravity.CENTER);
         logo.setTypeface(null, Typeface.BOLD);
         root.addView(logo);
 
         TextView title = makeText(
                 "Эҷоди ҳисоби нав",
-                23, white);
+                24,
+                WHITE
+        );
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, 15, 0, 20);
+        title.setTypeface(null, Typeface.BOLD);
         root.addView(title);
 
-        EditText name = input("Ному насаб",
-                0x00000001);
+        EditText name = makeInput(
+                "Ному насаб",
+                1
+        );
 
-        EditText phone = input("Рақами телефон",
-                3);
+        EditText phone = makeInput(
+                "Рақами телефон",
+                3
+        );
 
-        EditText email = input("Email (ихтиёрӣ)",
-                33);
+        EditText email = makeInput(
+                "Email (ихтиёрӣ)",
+                33
+        );
 
-        EditText city = input("Шаҳр ё ноҳия",
-                0x00000001);
+        EditText city = makeInput(
+                "Шаҳр ё ноҳия",
+                1
+        );
 
         TextView roleTitle = makeText(
                 "Шумо кистед?",
-                17, white);
+                17,
+                WHITE
+        );
         roleTitle.setPadding(0, 15, 0, 8);
         root.addView(roleTitle);
 
@@ -96,61 +120,107 @@ public class RegisterActivity extends Activity {
 
         RadioButton worker = new RadioButton(this);
         worker.setText("Корҷӯ");
-        worker.setTextColor(white);
+        worker.setTextColor(WHITE);
         worker.setChecked(true);
 
         RadioButton employer = new RadioButton(this);
         employer.setText("Корфармо");
-        employer.setTextColor(white);
+        employer.setTextColor(WHITE);
 
         roles.addView(worker);
         roles.addView(employer);
         root.addView(roles);
 
-        EditText password = input("Рамз созед", 129);
-        EditText confirm = input("Рамзро такрор кунед", 129);
+        EditText password = makeInput(
+                "Рамз созед",
+                129
+        );
+
+        EditText confirm = makeInput(
+                "Рамзро такрор кунед",
+                129
+        );
 
         Button register = new Button(this);
         register.setText("БАҚАЙДГИРӢ");
-        register.setTextColor(white);
+        register.setTextColor(WHITE);
+        register.setTextSize(16);
+        register.setTypeface(null, Typeface.BOLD);
         register.setAllCaps(false);
-        register.setBackground(shape(blue));
+        register.setBackground(makeBackground(BLUE));
 
-        LinearLayout.LayoutParams bp =
-                new LinearLayout.LayoutParams(-1, -2);
-        bp.setMargins(0, 20, 0, 10);
-        root.addView(register, bp);
+        LinearLayout.LayoutParams buttonParams =
+                new LinearLayout.LayoutParams(
+                        -1, -2
+                );
+        buttonParams.setMargins(0, 20, 0, 10);
+        root.addView(register, buttonParams);
 
         register.setOnClickListener(v -> {
 
-            if (name.getText().toString().trim().isEmpty()
-                    || phone.getText().toString().trim().isEmpty()
-                    || city.getText().toString().trim().isEmpty()
-                    || password.getText().toString().isEmpty()
-                    || confirm.getText().toString().isEmpty()) {
+            String userName =
+                    name.getText().toString().trim();
 
-                Toast.makeText(this,
-                        "Майдонҳои заруриро пур кунед",
-                        Toast.LENGTH_SHORT).show();
+            String userPhone =
+                    phone.getText().toString().trim();
+
+            String userCity =
+                    city.getText().toString().trim();
+
+            String userPassword =
+                    password.getText().toString();
+
+            String confirmPassword =
+                    confirm.getText().toString();
+
+            if (userName.isEmpty()
+                    || userPhone.isEmpty()
+                    || userCity.isEmpty()
+                    || userPassword.isEmpty()
+                    || confirmPassword.isEmpty()) {
+
+                showMessage(
+                        "Майдонҳои заруриро пур кунед"
+                );
                 return;
             }
 
-            if (!password.getText().toString().equals(
-                    confirm.getText().toString())) {
-                Toast.makeText(this,
-                        "Рамзҳо мувофиқат намекунанд",
-                        Toast.LENGTH_SHORT).show();
+            if (userPhone.length() < 9) {
+                showMessage(
+                        "Рақами телефон нодуруст аст"
+                );
                 return;
             }
 
-            Toast.makeText(this,
-                    "Бақайдгирии онлайн баъд аз Firebase фаъол мешавад",
-                    Toast.LENGTH_LONG).show();
+            if (userPassword.length() < 6) {
+                showMessage(
+                        "Рамз бояд камаш 6 аломат дошта бошад"
+                );
+                return;
+            }
+
+            if (!userPassword.equals(confirmPassword)) {
+                showMessage(
+                        "Рамзҳо мувофиқат намекунанд"
+                );
+                return;
+            }
+
+            String role = worker.isChecked()
+                    ? "Корҷӯ"
+                    : "Корфармо";
+
+            showMessage(
+                    "Маълумот қабул шуд. " +
+                    "Бақайдгирии онлайн баъд аз пайваст кардани Firebase фаъол мешавад."
+            );
         });
 
         TextView back = makeText(
                 "Аллакай ҳисоб доред? Воридшавӣ",
-                15, blue);
+                15,
+                BLUE
+        );
         back.setGravity(Gravity.CENTER);
         back.setPadding(0, 20, 0, 10);
         root.addView(back);
