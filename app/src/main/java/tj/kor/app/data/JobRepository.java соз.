@@ -1,0 +1,58 @@
+package tj.kor.app.data;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import tj.kor.app.models.Job;
+
+public class JobRepository {
+
+    private static final List<Job> jobs = new ArrayList<>();
+
+    private JobRepository() {
+    }
+
+    public static void addJob(Job job) {
+        if (job != null) {
+            jobs.add(job);
+        }
+    }
+
+    public static List<Job> getAllJobs() {
+        return new ArrayList<>(jobs);
+    }
+
+    public static Job getJobById(String id) {
+        if (id == null) {
+            return null;
+        }
+
+        for (Job job : jobs) {
+            if (id.equals(job.getId())) {
+                return job;
+            }
+        }
+
+        return null;
+    }
+
+    public static void removeJob(String id) {
+        if (id == null) {
+            return;
+        }
+
+        for (int i = jobs.size() - 1; i >= 0; i--) {
+            if (id.equals(jobs.get(i).getId())) {
+                jobs.remove(i);
+            }
+        }
+    }
+
+    public static void clearJobs() {
+        jobs.clear();
+    }
+
+    public static int getJobCount() {
+        return jobs.size();
+    }
+}
