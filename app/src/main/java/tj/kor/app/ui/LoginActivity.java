@@ -5,19 +5,19 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.widget.*;
-import android.graphics.drawable.GradientDrawable;
 
 public class LoginActivity extends Activity {
 
-    int bg = Color.rgb(5, 11, 22);
-    int blue = Color.rgb(25, 135, 255);
-    int white = Color.WHITE;
+    private final int bg = Color.rgb(5, 11, 22);
+    private final int blue = Color.rgb(25, 135, 255);
+    private final int white = Color.WHITE;
 
-    LinearLayout root;
+    private LinearLayout root;
 
-    TextView makeText(String value, int size, int color) {
+    private TextView makeText(String value, int size, int color) {
         TextView t = new TextView(this);
         t.setText(value);
         t.setTextSize(size);
@@ -25,18 +25,19 @@ public class LoginActivity extends Activity {
         return t;
     }
 
-    GradientDrawable shape(int color) {
+    private GradientDrawable shape(int color) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
         d.setCornerRadius(18);
         return d;
     }
 
-    EditText input(String hint) {
+    private EditText input(String hint, int type) {
         EditText e = new EditText(this);
         e.setHint(hint);
         e.setTextColor(white);
         e.setHintTextColor(Color.GRAY);
+        e.setInputType(type);
         e.setSingleLine(true);
         e.setPadding(18, 12, 18, 12);
         e.setBackground(shape(Color.rgb(17, 31, 51)));
@@ -49,7 +50,7 @@ public class LoginActivity extends Activity {
         return e;
     }
 
-    Button button(String value) {
+    private Button button(String value) {
         Button b = new Button(this);
         b.setText(value);
         b.setTextColor(white);
@@ -74,50 +75,77 @@ public class LoginActivity extends Activity {
         root.setPadding(25, 30, 25, 30);
         root.setBackgroundColor(bg);
 
-        TextView logo = makeText("KOR.TJ", 36, blue);
+        TextView logo = makeText("KOR.TJ", 38, blue);
         logo.setGravity(Gravity.CENTER);
         logo.setTypeface(null, Typeface.BOLD);
         root.addView(logo);
 
+        TextView subtitle = makeText(
+                "Платформаи ҷустуҷӯи кор дар Тоҷикистон",
+                14, Color.LTGRAY);
+        subtitle.setGravity(Gravity.CENTER);
+        subtitle.setPadding(0, 8, 0, 25);
+        root.addView(subtitle);
+
         TextView title = makeText(
                 "Ба ҳисоби худ ворид шавед",
-                21, white);
+                22, white);
         title.setGravity(Gravity.CENTER);
-        title.setPadding(0, 15, 0, 25);
+        title.setTypeface(null, Typeface.BOLD);
+        title.setPadding(0, 10, 0, 20);
         root.addView(title);
 
-        EditText phone = input("Рақами телефон");
-        phone.setInputType(3);
-
-        EditText password = input("Рамз");
-        password.setInputType(129);
+        EditText phone = input("Рақами телефон", 3);
+        EditText password = input("Рамз", 129);
 
         Button login = button("ВОРОИД ШУДАН");
 
         login.setOnClickListener(v -> {
-            if (phone.getText().toString().trim().isEmpty()
-                    || password.getText().toString().isEmpty()) {
+
+            String phoneValue =
+                    phone.getText().toString().trim();
+
+            String passwordValue =
+                    password.getText().toString();
+
+            if (phoneValue.isEmpty()
+                    || passwordValue.isEmpty()) {
+
                 Toast.makeText(this,
-                        "Ҳамаи майдонҳоро пур кунед",
+                        "Рақами телефон ва рамзро ворид кунед",
                         Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(this,
-                        "Воридшавии онлайн ҳоло фаъол нест",
-                        Toast.LENGTH_LONG).show();
+                return;
             }
+
+            if (phoneValue.length() < 9) {
+                Toast.makeText(this,
+                        "Рақами телефон нодуруст аст",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (passwordValue.length() < 6) {
+                Toast.makeText(this,
+                        "Рамз бояд камаш 6 аломат дошта бошад",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            Toast.makeText(this,
+                    "Барои воридшавӣ Firebase бояд пайваст шавад",
+                    Toast.LENGTH_LONG).show();
         });
 
         TextView register = makeText(
                 "Ҳоло ҳисоб надоред? Бақайдгирӣ",
                 15, blue);
         register.setGravity(Gravity.CENTER);
-        register.setPadding(0, 20, 0, 10);
+        register.setPadding(0, 22, 0, 10);
         root.addView(register);
 
-        register.setOnClickListener(v -> {
-            startActivity(new Intent(
-                    this, RegisterActivity.class));
-        });
+        register.setOnClickListener(v ->
+                startActivity(new Intent(
+                        this, RegisterActivity.class)));
 
         setContentView(root);
     }
