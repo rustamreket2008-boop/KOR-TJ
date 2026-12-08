@@ -8,22 +8,25 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.widget.*;
 
+import tj.kor.app.data.JobRepository;
+import tj.kor.app.models.Job;
+
 public class AddJobActivity extends Activity {
 
-    int bg = Color.rgb(5, 11, 22);
-    int blue = Color.rgb(25, 135, 255);
-    int white = Color.WHITE;
+    private final int bg = Color.rgb(5, 11, 22);
+    private final int blue = Color.rgb(25, 135, 255);
+    private final int white = Color.WHITE;
 
-    LinearLayout root;
+    private LinearLayout root;
 
-    GradientDrawable shape(int color) {
+    private GradientDrawable shape(int color) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
         d.setCornerRadius(16);
         return d;
     }
 
-    TextView makeText(String value, int size, int color) {
+    private TextView makeText(String value, int size, int color) {
         TextView t = new TextView(this);
         t.setText(value);
         t.setTextSize(size);
@@ -31,12 +34,14 @@ public class AddJobActivity extends Activity {
         return t;
     }
 
-    EditText field(String hint) {
+    private EditText field(String hint, int minLines) {
         EditText e = new EditText(this);
         e.setHint(hint);
         e.setTextColor(white);
         e.setHintTextColor(Color.GRAY);
         e.setPadding(16, 12, 16, 12);
+        e.setMinLines(minLines);
+        e.setGravity(Gravity.TOP);
         e.setBackground(shape(Color.rgb(17, 31, 51)));
 
         LinearLayout.LayoutParams p =
@@ -45,6 +50,10 @@ public class AddJobActivity extends Activity {
         root.addView(e, p);
 
         return e;
+    }
+
+    private String value(EditText field) {
+        return field.getText().toString().trim();
     }
 
     @Override
@@ -63,44 +72,36 @@ public class AddJobActivity extends Activity {
         root.addView(logo);
 
         TextView title = makeText(
-                "Илова кардани ҷойи кор",
-                24, white);
+                "Илова кардани ҷойи кор", 24, white);
         title.setTypeface(null, Typeface.BOLD);
         title.setPadding(0, 22, 0, 15);
         root.addView(title);
 
-        EditText jobTitle = field("Номи вазифа");
-        EditText company = field("Номи ширкат");
-        EditText city = field("Шаҳр ё ноҳия");
-        EditText salary = field("Маош (сомонӣ)");
-        EditText type = field("Намуди кор: пурра / нимрӯза / фосилавӣ");
+        EditText jobTitle = field("Номи вазифа", 1);
+        EditText company = field("Номи ширкат", 1);
+        EditText city = field("Шаҳр ё ноҳия", 1);
+        EditText salary = field("Маош (сомонӣ)", 1);
+        EditText type = field(
+                "Намуди кор: пурра / нимрӯза / фосилавӣ", 1);
 
         TextView descriptionTitle = makeText(
-                "Тавсифи вазифа",
-                16, white);
+                "Тавсифи вазифа", 16, white);
         descriptionTitle.setPadding(0, 12, 0, 8);
         root.addView(descriptionTitle);
 
         EditText description = field(
-                "Вазифа ва масъулиятҳоро нависед...");
-        description.setMinLines(4);
-        description.setGravity(Gravity.TOP);
-        description.setSingleLine(false);
+                "Вазифа ва масъулиятҳоро нависед...", 4);
 
         TextView requirementsTitle = makeText(
-                "Талабот ба корманд",
-                16, white);
+                "Талабот ба корманд", 16, white);
         requirementsTitle.setPadding(0, 12, 0, 8);
         root.addView(requirementsTitle);
 
         EditText requirements = field(
-                "Маълумот, таҷриба ва малака...");
-        requirements.setMinLines(3);
-        requirements.setGravity(Gravity.TOP);
-        requirements.setSingleLine(false);
+                "Маълумот, таҷриба ва малака...", 3);
 
         EditText phone = field(
-                "Рақами тамоси корфармо");
+                "Рақами тамоси корфармо", 1);
 
         Button publish = new Button(this);
         publish.setText("ИНТИШОР КАРДАНИ ВАКАНСИЯ");
@@ -115,12 +116,12 @@ public class AddJobActivity extends Activity {
 
         publish.setOnClickListener(v -> {
 
-            if (jobTitle.getText().toString().trim().isEmpty()
-                    || company.getText().toString().trim().isEmpty()
-                    || city.getText().toString().trim().isEmpty()
-                    || salary.getText().toString().trim().isEmpty()
-                    || description.getText().toString().trim().isEmpty()
-                    || phone.getText().toString().trim().isEmpty()) {
+            if (value(jobTitle).isEmpty()
+                    || value(company).isEmpty()
+                    || value(city).isEmpty()
+                    || value(salary).isEmpty()
+                    || value(description).isEmpty()
+                    || value(phone).isEmpty()) {
 
                 Toast.makeText(this,
                         "Майдонҳои заруриро пур кунед",
@@ -128,9 +129,27 @@ public class AddJobActivity extends Activity {
                 return;
             }
 
+            String fullDescription =
+                    value(description)
+                    + "\n\nТалабот:\n" + value(requirements)
+                    + "\n\nТелефон: " + value(phone);
+
+            Job job = new Job(
+                    value(jobTitle),
+                    value(company),
+                    value(city),
+                    value(salary) + " сомонӣ",
+                    value(type),
+                    fullDescription
+            );
+
+            JobRepository.addJob(job);
+
             Toast.makeText(this,
-                    "Вакансия баъд аз пайваст кардани Firebase нашр мешавад",
+                    "Вакансия илова шуд!",
                     Toast.LENGTH_LONG).show();
+
+            finish();
         });
 
         scroll.addView(root);
