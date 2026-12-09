@@ -31,11 +31,7 @@ public class FirebaseJobRepository {
         void onError(Exception error);
     }
 
-    // Илова кардани вакансия
-    public static void addJob(
-            Job job,
-            ActionCallback callback
-    ) {
+    public static void addJob(Job job, ActionCallback callback) {
         FirebaseUser user =
                 FirebaseAuth.getInstance().getCurrentUser();
 
@@ -66,10 +62,7 @@ public class FirebaseJobRepository {
         data.put("type", job.getType());
         data.put("description", job.getDescription());
         data.put("ownerId", user.getUid());
-
-        // Вакансия аввал интизори тасдиқ мешавад
         data.put("status", "pending");
-
         data.put("createdAt", FieldValue.serverTimestamp());
 
         db.collection("jobs")
@@ -86,10 +79,7 @@ public class FirebaseJobRepository {
                 });
     }
 
-    // Гирифтани вакансияҳои фаъол
-    public static void getAllJobs(
-            JobsCallback callback
-    ) {
+    public static void getAllJobs(JobsCallback callback) {
         db.collection("jobs")
                 .whereEqualTo("status", "active")
                 .get()
@@ -106,6 +96,17 @@ public class FirebaseJobRepository {
                                 document.getString("salary"),
                                 document.getString("type"),
                                 document.getString("description")
+                        );
+
+                        // ID-и ҳақиқии ҳуҷҷати Firebase
+                        job.setId(document.getId());
+
+                        job.setOwnerId(
+                                document.getString("ownerId")
+                        );
+
+                        job.setStatus(
+                                document.getString("status")
                         );
 
                         jobs.add(job);
