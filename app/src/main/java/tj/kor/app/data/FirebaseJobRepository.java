@@ -5,12 +5,11 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
 
 import tj.kor.app.models.Job;
 
@@ -32,7 +31,7 @@ public class FirebaseJobRepository {
         void onError(Exception error);
     }
 
-    // Илова кардани вакансия ба Firebase
+    // Илова кардани вакансия
     public static void addJob(
             Job job,
             ActionCallback callback
@@ -41,16 +40,20 @@ public class FirebaseJobRepository {
                 FirebaseAuth.getInstance().getCurrentUser();
 
         if (user == null) {
-            callback.onError(
-                    new Exception("Аввал ба аккаунт ворид шавед")
-            );
+            if (callback != null) {
+                callback.onError(
+                        new Exception("Аввал ба аккаунт ворид шавед")
+                );
+            }
             return;
         }
 
         if (job == null) {
-            callback.onError(
-                    new Exception("Маълумоти вакансия холӣ аст")
-            );
+            if (callback != null) {
+                callback.onError(
+                        new Exception("Маълумоти вакансия холӣ аст")
+                );
+            }
             return;
         }
 
@@ -63,7 +66,10 @@ public class FirebaseJobRepository {
         data.put("type", job.getType());
         data.put("description", job.getDescription());
         data.put("ownerId", user.getUid());
-        data.put("status", "active");
+
+        // Вакансия аввал интизори тасдиқ мешавад
+        data.put("status", "pending");
+
         data.put("createdAt", FieldValue.serverTimestamp());
 
         db.collection("jobs")
@@ -80,24 +86,18 @@ public class FirebaseJobRepository {
                 });
     }
 
-    // Гирифтани ҳамаи вакансияҳо
+    // Гирифтани вакансияҳои фаъол
     public static void getAllJobs(
             JobsCallback callback
     ) {
         db.collection("jobs")
+                .whereEqualTo("status", "active")
                 .get()
                 .addOnSuccessListener(snapshot -> {
 
                     List<Job> jobs = new ArrayList<>();
 
                     for (DocumentSnapshot document : snapshot) {
-
-                        String status =
-                                document.getString("status");
-
-                        if (!"active".equals(status)) {
-                            continue;
-                        }
 
                         Job job = new Job(
                                 document.getString("title"),
