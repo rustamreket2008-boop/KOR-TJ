@@ -47,6 +47,7 @@ public class SearchActivity extends Activity {
     }
 
     private void loadJobs() {
+        loading.setVisibility(View.VISIBLE);
         loading.setText("Вакансияҳо бор шуда истодаанд...");
 
         FirebaseJobRepository.getAllJobs(
@@ -55,10 +56,12 @@ public class SearchActivity extends Activity {
             @Override
             public void onSuccess(List<Job> jobs) {
                 allJobs.clear();
-                allJobs.addAll(jobs);
+
+                if (jobs != null) {
+                    allJobs.addAll(jobs);
+                }
 
                 loading.setVisibility(View.GONE);
-
                 filterJobs();
             }
 
@@ -74,7 +77,7 @@ public class SearchActivity extends Activity {
     }
 
     private void filterJobs() {
-        if (search == null || citySpinner == null) {
+        if (search == null || citySpinner == null || results == null) {
             return;
         }
 
@@ -86,11 +89,17 @@ public class SearchActivity extends Activity {
                 .toLowerCase();
 
         String selectedCity =
-                citySpinner.getSelectedItem().toString();
+                citySpinner.getSelectedItem() == null
+                        ? "Ҳама"
+                        : citySpinner.getSelectedItem().toString();
 
         int count = 0;
 
         for (Job job : allJobs) {
+
+            if (job == null) {
+                continue;
+            }
 
             String title = safe(job.getTitle());
             String company = safe(job.getCompany());
@@ -177,29 +186,13 @@ public class SearchActivity extends Activity {
                     JobDetailsActivity.class
             );
 
-            intent.putExtra(
-                    "job_title", safe(job.getTitle())
-            );
-
-            intent.putExtra(
-                    "company", safe(job.getCompany())
-            );
-
-            intent.putExtra(
-                    "city", safe(job.getCity())
-            );
-
-            intent.putExtra(
-                    "salary", safe(job.getSalary())
-            );
-
-            intent.putExtra(
-                    "type", safe(job.getType())
-            );
-
-            intent.putExtra(
-                    "description", safe(job.getDescription())
-            );
+            intent.putExtra("job_id", safe(job.getId()));
+            intent.putExtra("job_title", safe(job.getTitle()));
+            intent.putExtra("company", safe(job.getCompany()));
+            intent.putExtra("city", safe(job.getCity()));
+            intent.putExtra("salary", safe(job.getSalary()));
+            intent.putExtra("type", safe(job.getType()));
+            intent.putExtra("description", safe(job.getDescription()));
 
             startActivity(intent);
         });
@@ -208,7 +201,6 @@ public class SearchActivity extends Activity {
                 new LinearLayout.LayoutParams(-1, -2);
 
         p.setMargins(0, 0, 0, 14);
-
         results.addView(card, p);
     }
 
@@ -249,10 +241,10 @@ public class SearchActivity extends Activity {
         citySpinner = new Spinner(this);
 
         String[] cities = {
-            "Ҳама", "Душанбе", "Хуҷанд",
-            "Бохтар", "Кӯлоб", "Ваҳдат",
-            "Истаравшан", "Турсунзода",
-            "Исфара", "Панҷакент", "Хоруғ"
+                "Ҳама", "Душанбе", "Хуҷанд",
+                "Бохтар", "Кӯлоб", "Ваҳдат",
+                "Истаравшан", "Турсунзода",
+                "Исфара", "Панҷакент", "Хоруғ"
         };
 
         ArrayAdapter<String> adapter =
@@ -315,12 +307,11 @@ public class SearchActivity extends Activity {
         });
 
         citySpinner.setOnItemSelectedListener(
-                new android.widget.AdapterView
-                        .OnItemSelectedListener() {
+                new AdapterView.OnItemSelectedListener() {
 
             @Override
             public void onItemSelected(
-                    android.widget.AdapterView<?> parent,
+                    AdapterView<?> parent,
                     View view,
                     int position,
                     long id) {
@@ -328,8 +319,7 @@ public class SearchActivity extends Activity {
             }
 
             @Override
-            public void onNothingSelected(
-                    android.widget.AdapterView<?> parent) {
+            public void onNothingSelected(AdapterView<?> parent) {
             }
         });
 
