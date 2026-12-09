@@ -7,9 +7,16 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.*;
 import android.text.Editable;
 import android.text.TextWatcher;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import tj.kor.app.data.FirebaseJobRepository;
+import tj.kor.app.models.Job;
 
 public class SearchActivity extends Activity {
 
@@ -18,16 +25,11 @@ public class SearchActivity extends Activity {
     private final int white = Color.WHITE;
 
     private LinearLayout results;
+    private TextView loading;
+    private EditText search;
+    private Spinner citySpinner;
 
-    private final String[][] jobs = {
-        {"Барномасоз", "IT Company", "Душанбе", "5000 сомонӣ"},
-        {"Муҳосиб", "Finance Group", "Хуҷанд", "3500 сомонӣ"},
-        {"Дизайнер", "Creative Studio", "Душанбе", "4000 сомонӣ"},
-        {"Ронанда", "Logistics TJ", "Бохтар", "3000 сомонӣ"},
-        {"Омӯзгор", "Education Center", "Кӯлоб", "2500 сомонӣ"},
-        {"Ошпаз", "Grand Restaurant", "Душанбе", "2800 сомонӣ"},
-        {"Менеҷер", "Business Group", "Ваҳдат", "4500 сомонӣ"}
-    };
+    private final List<Job> allJobs = new ArrayList<>();
 
     private TextView makeText(String value, int size, int color) {
         TextView t = new TextView(this);
@@ -44,20 +46,65 @@ public class SearchActivity extends Activity {
         return d;
     }
 
-    private void showJobs(String query, String city) {
+    private void loadJobs() {
+        loading.setText("Вакансияҳо бор шуда истодаанд...");
+
+        FirebaseJobRepository.getAllJobs(
+                new FirebaseJobRepository.JobsCallback() {
+
+            @Override
+            public void onSuccess(List<Job> jobs) {
+                allJobs.clear();
+                allJobs.addAll(jobs);
+
+                loading.setVisibility(View.GONE);
+
+                filterJobs();
+            }
+
+            @Override
+            public void onError(Exception error) {
+                loading.setVisibility(View.VISIBLE);
+                loading.setText(
+                        "Хатогӣ ҳангоми гирифтани вакансияҳо.\n"
+                        + error.getMessage()
+                );
+            }
+        });
+    }
+
+    private void filterJobs() {
+        if (search == null || citySpinner == null) {
+            return;
+        }
+
         results.removeAllViews();
+
+        String query = search.getText()
+                .toString()
+                .trim()
+                .toLowerCase();
+
+        String selectedCity =
+                citySpinner.getSelectedItem().toString();
 
         int count = 0;
 
-        for (String[] job : jobs) {
-            String all = (job[0] + " " + job[1] + " " + job[2])
+        for (Job job : allJobs) {
+
+            String title = safe(job.getTitle());
+            String company = safe(job.getCompany());
+            String city = safe(job.getCity());
+
+            String all = (title + " " + company + " " + city)
                     .toLowerCase();
 
-            boolean matchesQuery = query.trim().isEmpty()
-                    || all.contains(query.trim().toLowerCase());
+            boolean matchesQuery =
+                    query.isEmpty() || all.contains(query);
 
-            boolean matchesCity = city.equals("Ҳама")
-                    || job[2].equals(city);
+            boolean matchesCity =
+                    selectedCity.equals("Ҳама")
+                    || city.equalsIgnoreCase(selectedCity);
 
             if (matchesQuery && matchesCity) {
                 addJob(job);
@@ -67,16 +114,23 @@ public class SearchActivity extends Activity {
 
         if (count == 0) {
             TextView empty = makeText(
-                    "Ҷойи кор ёфт нашуд",
-                    17, white
+                    "Вакансия ёфт нашуд",
+                    17,
+                    white
             );
+
             empty.setGravity(Gravity.CENTER);
             empty.setPadding(0, 35, 0, 35);
             results.addView(empty);
         }
     }
 
-    private void addJob(String[] job) {
+    private String safe(String value) {
+        return value == null ? "" : value;
+    }
+
+    private void addJob(Job job) {
+
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(18, 17, 18, 17);
@@ -84,19 +138,24 @@ public class SearchActivity extends Activity {
         card.setClickable(true);
         card.setFocusable(true);
 
-        TextView title = makeText(job[0], 20, white);
+        TextView title = makeText(
+                safe(job.getTitle()), 20, white
+        );
         title.setTypeface(null, Typeface.BOLD);
 
         TextView company = makeText(
-                "🏢 " + job[1], 14, Color.LTGRAY
+                "🏢 " + safe(job.getCompany()),
+                14, Color.LTGRAY
         );
 
         TextView city = makeText(
-                "📍 " + job[2], 14, Color.LTGRAY
+                "📍 " + safe(job.getCity()),
+                14, Color.LTGRAY
         );
 
         TextView salary = makeText(
-                "💰 " + job[3], 17, blue
+                "💰 " + safe(job.getSalary()),
+                17, blue
         );
         salary.setTypeface(null, Typeface.BOLD);
 
@@ -112,21 +171,42 @@ public class SearchActivity extends Activity {
         card.addView(open);
 
         card.setOnClickListener(v -> {
+
             Intent intent = new Intent(
                     SearchActivity.this,
                     JobDetailsActivity.class
             );
 
-            intent.putExtra("job_title", job[0]);
-            intent.putExtra("company", job[1]);
-            intent.putExtra("city", job[2]);
-            intent.putExtra("salary", job[3]);
+            intent.putExtra(
+                    "job_title", safe(job.getTitle())
+            );
+
+            intent.putExtra(
+                    "company", safe(job.getCompany())
+            );
+
+            intent.putExtra(
+                    "city", safe(job.getCity())
+            );
+
+            intent.putExtra(
+                    "salary", safe(job.getSalary())
+            );
+
+            intent.putExtra(
+                    "type", safe(job.getType())
+            );
+
+            intent.putExtra(
+                    "description", safe(job.getDescription())
+            );
 
             startActivity(intent);
         });
 
         LinearLayout.LayoutParams p =
                 new LinearLayout.LayoutParams(-1, -2);
+
         p.setMargins(0, 0, 0, 14);
 
         results.addView(card, p);
@@ -147,7 +227,7 @@ public class SearchActivity extends Activity {
         heading.setTypeface(null, Typeface.BOLD);
         root.addView(heading);
 
-        EditText search = new EditText(this);
+        search = new EditText(this);
         search.setHint("Касб ё номи ширкат...");
         search.setTextColor(white);
         search.setHintTextColor(Color.GRAY);
@@ -157,6 +237,7 @@ public class SearchActivity extends Activity {
 
         LinearLayout.LayoutParams sp =
                 new LinearLayout.LayoutParams(-1, -2);
+
         sp.setMargins(0, 18, 0, 12);
         root.addView(search, sp);
 
@@ -165,7 +246,7 @@ public class SearchActivity extends Activity {
         );
         root.addView(cityTitle);
 
-        Spinner citySpinner = new Spinner(this);
+        citySpinner = new Spinner(this);
 
         String[] cities = {
             "Ҳама", "Душанбе", "Хуҷанд",
@@ -195,6 +276,12 @@ public class SearchActivity extends Activity {
         resultTitle.setPadding(0, 20, 0, 12);
         root.addView(resultTitle);
 
+        loading = makeText(
+                "Вакансияҳо бор шуда истодаанд...",
+                15, Color.LTGRAY
+        );
+        root.addView(loading);
+
         ScrollView scroll = new ScrollView(this);
 
         results = new LinearLayout(this);
@@ -207,21 +294,19 @@ public class SearchActivity extends Activity {
                 new LinearLayout.LayoutParams(-1, 0, 1)
         );
 
-        Runnable filter = () -> showJobs(
-                search.getText().toString(),
-                citySpinner.getSelectedItem().toString()
-        );
-
         search.addTextChangedListener(new TextWatcher() {
+
             @Override
             public void beforeTextChanged(
-                    CharSequence s, int start, int count, int after) {
+                    CharSequence s, int start,
+                    int count, int after) {
             }
 
             @Override
             public void onTextChanged(
-                    CharSequence s, int start, int before, int count) {
-                filter.run();
+                    CharSequence s, int start,
+                    int before, int count) {
+                filterJobs();
             }
 
             @Override
@@ -230,14 +315,16 @@ public class SearchActivity extends Activity {
         });
 
         citySpinner.setOnItemSelectedListener(
-                new android.widget.AdapterView.OnItemSelectedListener() {
+                new android.widget.AdapterView
+                        .OnItemSelectedListener() {
 
             @Override
             public void onItemSelected(
                     android.widget.AdapterView<?> parent,
-                    android.view.View view,
-                    int position, long id) {
-                filter.run();
+                    View view,
+                    int position,
+                    long id) {
+                filterJobs();
             }
 
             @Override
@@ -247,6 +334,7 @@ public class SearchActivity extends Activity {
         });
 
         setContentView(root);
-        showJobs("", "Ҳама");
+
+        loadJobs();
     }
 }
